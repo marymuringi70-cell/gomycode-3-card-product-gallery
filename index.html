@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Product Gallery</title>
+    <style>
+        /* --- CSS VARIABLES & THEMES --- */
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --text-sub: #636e72;
+            --accent: #6c5ce7;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark-theme {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #dfe6e9;
+            --text-sub: #b2bec3;
+            --accent: #a29bfe;
+            --shadow: rgba(0, 0, 0, 0.4);
+        }
+
+        /* --- LAYOUT --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            transition: background 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        nav {
+            padding: 2rem;
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            box-sizing: border-box;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+            padding: 2rem;
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        /* --- CARD STYLING --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px var(--shadow);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                        box-shadow 0.4s ease, 
+                        opacity 0.6s ease, 
+                        vertical-align 0.6s ease;
+            
+            /* Initial state for fade-in animation */
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .card.reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hover Effects */
+        .card:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: 0 20px 40px var(--shadow);
+        }
+
+        .image-box {
+            height: 220px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+            text-align: left;
+        }
+
+        .card-content h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.4rem;
+        }
+
+        .card-content p {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: filter 0.2s;
+        }
+
+        .btn:hover {
+            filter: brightness(1.1);
+        }
+
+        /* --- THEME TOGGLE BUTTON --- */
+        #theme-btn {
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 2px solid var(--accent);
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        #theme-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="light-theme">
+
+    <nav>
+        <button id="theme-btn">Toggle Dark Mode</button>
+    </nav>
+
+    <div class="gallery">
+        <div class="card">
+            <div class="image-box" style="background: linear-gradient(45deg, #ff9a9e, #fad0c4);">Audio</div>
+            <div class="card-content">
+                <h3>Sonic Boom Pro</h3>
+                <p>Immersive spatial audio with active noise cancellation and 40-hour battery life.</p>
+                <button class="btn">View Details</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="image-box" style="background: linear-gradient(45deg, #a1c4fd, #c2e9fb);">Vision</div>
+            <div class="card-content">
+                <h3>Optic Smartglass</h3>
+                <p>The future of AR is here. Lightweight, stylish, and integrated with your daily apps.</p>
+                <button class="btn">View Details</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="image-box" style="background: linear-gradient(45deg, #84fab0, #8fd3f4);">Power</div>
+            <div class="card-content">
+                <h3>Volt Pocket</h3>
+                <p>Never run out of juice. 20,000mAh ultra-slim power bank with lightning fast charging.</p>
+                <button class="btn">View Details</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- THEME TOGGLE LOGIC ---
+        const themeBtn = document.getElementById('theme-btn');
+        const body = document.body;
+
+        themeBtn.addEventListener('click', () => {
+            body.classList.toggle('dark-theme');
+            const isDark = body.classList.contains('dark-theme');
+            themeBtn.textContent = isDark ? "Switch to Light Mode" : "Switch to Dark Mode";
+        });
+
+        // --- FADE-IN ANIMATION LOGIC ---
+        // Using Intersection Observer for performance
+        const observerOptions = {
+            threshold: 0.2 // Trigger when 20% of the card is visible
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    // Staggered delay based on index
+                    setTimeout(() => {
+                        entry.target.classList.add('reveal');
+                    }, index * 200);
+                }
+            });
+        }, observerOptions);
+
+        // Target all cards
+        document.querySelectorAll('.card').forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
